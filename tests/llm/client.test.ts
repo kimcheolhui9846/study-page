@@ -177,9 +177,9 @@ describe('OpenAiLlmClient', () => {
       usage: { prompt_tokens: 1000, completion_tokens: 4000 },
     }), { status: 200 }))
     const err = await new OpenAiLlmClient()
-      .generate({ ...req, model: 'gpt-6-luna' }).catch((e: unknown) => e)
+      .generate({ ...req, model: 'gpt-6.1-terra' }).catch((e: unknown) => e)
     expect(err).toBeInstanceOf(LlmTruncatedError)
-    expect((err as LlmTruncatedError).costMicros).toBe(100 + 2000)
+    expect((err as LlmTruncatedError).costMicros).toBe(1000 + 20000) // $1/$5 per 1M
   })
 })
 

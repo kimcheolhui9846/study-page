@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { StudyMode } from '@/lib/study/modes'
 import { MODE_STYLE } from './modeStyle'
+import { ACTION_BUDGET_MS } from '@/lib/study/timing'
 import { StatusLine } from './StatusLine'
 import { useDraft, useStudyAction } from './hooks'
 
@@ -28,7 +29,7 @@ export function ModePicker({ modes }: { modes: ModeCard[] }) {
   const st = MODE_STYLE[mode]
 
   async function start() {
-    const r = await run('/api/study/sessions', { mode, request })
+    const r = await run('/api/study/sessions', { mode, request }, { budgetMs: ACTION_BUDGET_MS.start })
     if (r.state === 'ok') {
       const id = (r.data as { sessionId: number }).sessionId
       clearRequest()
@@ -106,7 +107,7 @@ export function ModePicker({ modes }: { modes: ModeCard[] }) {
         </ul>
 
         <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
-          <StatusLine status={status} busyText="요청을 읽고 자료를 쓰는 중이다 — 30초 안팎" onRetry={start} />
+          <StatusLine status={status} busyText="요청을 읽고 자료를 쓰는 중이다" onRetry={start} />
           <span className="hidden grow sm:block" />
           <button
             type="button"

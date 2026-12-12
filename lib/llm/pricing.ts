@@ -5,17 +5,17 @@
  * 확인 근거와 다른 모델과의 비교는 docs/DECISIONS.md 에 있다.
  *
  *   gpt-4o-mini   — 2026-09-01 확인. 커리큘럼 경로(자료·채점·해설)가 쓴다
- *   gpt-6-luna    — 2026-11-16 확인. 자유학습의 대화(라우터)
- *   gpt-6.1-terra — 2026-11-16 확인. 자유학습의 자료 생성·피드백
+ *   gpt-6.1-terra — 2026-11-16 확인. 자유학습의 대화·자료 생성·피드백 전부
+ *                   (대화는 2026-12-12 에 gpt-6-luna 에서 바꿨다. gpt-6.2-terra 는 가격표에 없다)
  */
 export const MODEL = 'gpt-4o-mini'
-export const CHAT_MODEL = 'gpt-6-luna'
 export const WORK_MODEL = 'gpt-6.1-terra'
+/** 대화(라우터) 역할의 모델. 지금은 자료 모델과 같다 */
+export const CHAT_MODEL = WORK_MODEL
 
 /** per 1M tokens, USD 마이크로 단위 (1 USD = 1,000,000) */
 const PRICES: Record<string, { input: number; output: number }> = {
   [MODEL]:      { input: 150_000,   output: 600_000 },   // $0.15 / $0.60
-  [CHAT_MODEL]: { input: 100_000,   output: 500_000 },   // $0.10 / $0.50
   [WORK_MODEL]: { input: 1_000_000, output: 5_000_000 }, // $1.00 / $5.00
 }
 
@@ -24,7 +24,7 @@ const PRICES: Record<string, { input: number; output: number }> = {
  * `max_completion_tokens` + `reasoning_effort` 를 받고, 추론 토큰이 출력으로 과금된다.
  */
 export function isReasoningModel(model: string): boolean {
-  return model === CHAT_MODEL || model === WORK_MODEL
+  return model === WORK_MODEL
 }
 
 function priceOf(model: string) {

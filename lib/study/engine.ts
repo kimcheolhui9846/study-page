@@ -1,6 +1,7 @@
 import { reconcilePoints } from '../llm/grade'
 import { CHAT_MODEL, WORK_MODEL } from '../llm/pricing'
 import { paidCall, type CallFailure, type StudyDeps } from './call'
+import { CHAT_TIMEOUT_MS, WORK_TIMEOUT_MS } from './timing'
 import {
   buildChatContext, buildFeedbackContext, buildMaterialContext,
 } from './context'
@@ -26,7 +27,7 @@ import {
  *
  * 호출 수 (스펙 §4):
  *   start   terra 1
- *   message luna 1 (+ 의도가 자료면 terra 1)
+ *   message 대화 1 (+ 의도가 자료면 자료 1) — 둘 다 terra
  *   more    terra 1
  *   submit  terra 1
  *   hint · reveal  0
@@ -66,8 +67,8 @@ const fail = <T>(code: EngineError): EngineResult<T> => ({ ok: false, code, mess
 const done = <T>(value: T, replayed = false): EngineResult<T> => ({ ok: true, value, replayed })
 
 /** 출력 상한. 추론 토큰까지 포함한다 (스펙 §6) */
-const WORK = { model: WORK_MODEL, reasoningEffort: 'low' as const, maxTokens: 12_000 }
-const CHAT = { model: CHAT_MODEL, reasoningEffort: 'low' as const, maxTokens: 4_000 }
+const WORK = { model: WORK_MODEL, reasoningEffort: 'low' as const, maxTokens: 12_000, timeoutMs: WORK_TIMEOUT_MS }
+const CHAT = { model: CHAT_MODEL, reasoningEffort: 'low' as const, maxTokens: 4_000, timeoutMs: CHAT_TIMEOUT_MS }
 
 /**
  * 멱등성 포장. 처음 보는 요청만 body 를 실행한다.

@@ -12,6 +12,7 @@ import { ScriptedLlmClient } from '../../lib/llm/fake'
 import { LlmTransportError } from '../../lib/llm/client'
 import type { LlmRequest } from '../../lib/llm/types'
 import { CHAT_MODEL, WORK_MODEL } from '../../lib/llm/pricing'
+import { CHAT_TIMEOUT_MS, WORK_TIMEOUT_MS } from '../../lib/study/timing'
 import { dailyCallCap } from '../../lib/budget/caps'
 import {
   requestMore, revealHint, revealSolutionFor, sendMessage, startSession, submitAnswer,
@@ -104,13 +105,14 @@ describe('시작', () => {
 })
 
 describe('대화', () => {
-  it('질문에는 luna 1회로 답하고 자료를 다시 만들지 않는다', async () => {
+  it('질문에는 대화 호출 1회로 답하고 자료를 다시 만들지 않는다', async () => {
     const llm = llmWith()
     const s = await started(llm)
     const r = await sendMessage(deps(llm), { sessionId: s, text: '큐는 왜 쓰나?', requestId: randomUUID() })
     expect(r.ok).toBe(true)
     expect(llm.calls).toBe(2)
     expect(llm.requests[1].model).toBe(CHAT_MODEL)
+    expect(llm.requests[1].timeoutMs).toBe(CHAT_TIMEOUT_MS)
     expect(await count(studyMaterials)).toBe(1)
   })
 
@@ -135,6 +137,8 @@ describe('대화', () => {
     const r = await sendMessage(deps(llm), { sessionId: s, text: '더 쉽게 해 줘', requestId: randomUUID() })
     expect(r.ok && r.value.materialId).toBeTruthy()
     expect(llm.requests.map((q) => q.model)).toEqual([WORK_MODEL, WORK_MODEL, CHAT_MODEL, WORK_MODEL])
+    // 모델이 같아도 시간 상한은 역할별이다
+    expect(llm.requests.map((q) => q.timeoutMs)).toEqual([WORK_TIMEOUT_MS, WORK_TIMEOUT_MS, CHAT_TIMEOUT_MS, WORK_TIMEOUT_MS])
     expect(llm.requests[3].user).toContain('더 쉬운 문제 2개')
 
     const view = (await loadSessionView(db, s))!

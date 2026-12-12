@@ -9,6 +9,7 @@ import { LlmHttpError, LlmTransportError, LlmTruncatedError } from '../../lib/ll
 import { WORK_MODEL, maxCostMicros } from '../../lib/llm/pricing'
 import { dailyCallCap } from '../../lib/budget/caps'
 import { paidCall } from '../../lib/study/call'
+import { WORK_TIMEOUT_MS } from '../../lib/study/timing'
 
 let db: Db
 let close: () => Promise<void>
@@ -22,7 +23,7 @@ const Out = z.object({ ok: z.literal(true) })
 
 function call(llm: ScriptedLlmClient) {
   return paidCall({ db, clock, llm }, {
-    route: 'study-material', model: WORK_MODEL, reasoningEffort: 'low', maxTokens: 12_000,
+    route: 'study-material', model: WORK_MODEL, reasoningEffort: 'low', maxTokens: 12_000, timeoutMs: WORK_TIMEOUT_MS,
     system: 'S'.repeat(1000), user: 'U'.repeat(3000), schemaName: 'x', jsonSchema: {},
     parse: (x) => Out.safeParse(x), subject: 'math', requestId: 'req-1', sessionId: 5,
   })
@@ -38,7 +39,7 @@ describe('paidCall — 정산 다섯 갈래', () => {
     const llm = new ScriptedLlmClient(() => ({ ok: true }))
     expect(await call(llm)).toEqual({ ok: true, data: { ok: true } })
     expect(llm.requests[0].model).toBe(WORK_MODEL)
-    expect(llm.requests[0].timeoutMs).toBe(60_000)
+    expect(llm.requests[0].timeoutMs).toBe(WORK_TIMEOUT_MS)
     const [led] = await db.select().from(usageLedger)
     expect(led).toMatchObject({ ok: true, route: 'study-material', subject: 'math', requestId: 'req-1', studySessionId: 5, model: WORK_MODEL })
     expect(await dayCalls()).toBe(1)
@@ -98,7 +99,7 @@ describe('paidCall — 제어 문자 제거', () => {
       list: [{ b: '첫 줄\n\t둘째\x00 줄\x1b[31m' }],
     }))
     const r = await paidCall({ db, clock, llm }, {
-      route: 'study-chat', model: WORK_MODEL, reasoningEffort: 'low', maxTokens: 100,
+      route: 'study-chat', model: WORK_MODEL, reasoningEffort: 'low', maxTokens: 100, timeoutMs: 1_000,
       system: 'S', user: 'U', schemaName: 'x', jsonSchema: {},
       parse: (x) => Text.safeParse(x), subject: 'math', requestId: 'req-ctl', sessionId: 1,
     })

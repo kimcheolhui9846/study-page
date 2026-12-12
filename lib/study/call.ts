@@ -18,7 +18,6 @@ export type CallOutcome<T> = { ok: true; data: T } | { ok: false; code: CallFail
 
 export type StudyRoute = 'study-start' | 'study-chat' | 'study-material' | 'study-feedback'
 
-const TIMEOUT_MS = 60_000
 
 /**
  * 자유학습의 유료 호출 1회. 모든 유료 행동이 여기를 지난다.
@@ -43,6 +42,8 @@ export async function paidCall<T>(deps: StudyDeps, i: {
   model: string
   reasoningEffort: ReasoningEffort
   maxTokens: number
+  /** 역할별 시간 상한 (lib/study/timing.ts). 모델이 같아도 역할마다 다르다 */
+  timeoutMs: number
   system: string
   user: string
   schemaName: string
@@ -65,7 +66,7 @@ export async function paidCall<T>(deps: StudyDeps, i: {
     result = await deps.llm.generate<unknown>({
       route: i.route, model: i.model, reasoningEffort: i.reasoningEffort,
       system: i.system, user: i.user, schemaName: i.schemaName, jsonSchema: i.jsonSchema,
-      maxTokens: i.maxTokens, timeoutMs: TIMEOUT_MS,
+      maxTokens: i.maxTokens, timeoutMs: i.timeoutMs,
     })
   } catch (e) {
     if (e instanceof LlmHttpError) {

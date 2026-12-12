@@ -8,7 +8,7 @@ import { isRequestId } from '@/lib/study/requests'
  * 추가 문제·「더 쉽게」 버튼. ← 돈 (terra 1회)
  * 같은 지시라도 새 requestId 면 새 자료다 — 「다른 문제 만들어 줘」는 재전송이 아니다.
  */
-export const maxDuration = 90
+export const maxDuration = 260
 
 export const POST = withSession<{ id: string }>(async (req, _session, ctx) => {
   const sessionId = parseId((await ctx.params).id)

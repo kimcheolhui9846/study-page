@@ -8,6 +8,7 @@
  * 자유 채팅은 질문·피드백마다 호출이 나가므로 하루 20회면 세션 하나로 끝난다.
  *   운영: 하루 20 → 100회, 월 $3 → $20
  *   그 외: 하루 3 → 10회 (흐름 한 바퀴를 손으로 확인할 수 있게), 월 $0.50 그대로
+ * 2026-12-12 — 대화도 terra 로 바꿔 호출당 비용이 늘었다. 운영 월 $20 → $40 (사용자 결정).
  * 월 비용 캡이 진짜 상한이다 — 하루 캡은 루프 사고의 폭을 줄인다.
  */
 export function dailyCallCap(): number {
@@ -16,5 +17,5 @@ export function dailyCallCap(): number {
 
 /** 월 비용 상한. USD × 1,000,000. 부동소수를 쓰지 않는다. */
 export function monthlyCostCapMicros(): number {
-  return process.env.APP_ENV === 'production' ? 20_000_000 : 500_000 // $20.00 / $0.50
+  return process.env.APP_ENV === 'production' ? 40_000_000 : 500_000 // $40.00 / $0.50
 }

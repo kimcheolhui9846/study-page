@@ -8,7 +8,7 @@ import { isRequestId } from '@/lib/study/requests'
  * 답안·코드 제출 → 피드백. ← 돈 (terra 1회)
  * 코드를 실행하지 않는다. 결과는 「AI 코드 검토」다 (lib/study/runner.ts).
  */
-export const maxDuration = 90
+export const maxDuration = 260
 
 export const POST = withSession<{ id: string }>(async (req, _session, ctx) => {
   const sessionId = parseId((await ctx.params).id)

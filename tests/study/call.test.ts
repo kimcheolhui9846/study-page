@@ -9,6 +9,7 @@ import { LlmHttpError, LlmTransportError, LlmTruncatedError } from '../../lib/ll
 import { WORK_MODEL, maxCostMicros } from '../../lib/llm/pricing'
 import { dailyCallCap } from '../../lib/budget/caps'
 import { paidCall } from '../../lib/study/call'
+import { WORK_TIMEOUT_MS } from '../../lib/study/timing'
 
 let db: Db
 let close: () => Promise<void>
@@ -38,7 +39,7 @@ describe('paidCall — 정산 다섯 갈래', () => {
     const llm = new ScriptedLlmClient(() => ({ ok: true }))
     expect(await call(llm)).toEqual({ ok: true, data: { ok: true } })
     expect(llm.requests[0].model).toBe(WORK_MODEL)
-    expect(llm.requests[0].timeoutMs).toBe(60_000)
+    expect(llm.requests[0].timeoutMs).toBe(WORK_TIMEOUT_MS)
     const [led] = await db.select().from(usageLedger)
     expect(led).toMatchObject({ ok: true, route: 'study-material', subject: 'math', requestId: 'req-1', studySessionId: 5, model: WORK_MODEL })
     expect(await dayCalls()).toBe(1)

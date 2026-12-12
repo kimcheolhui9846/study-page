@@ -5,6 +5,7 @@ import type { PublicMessage } from '@/lib/study/store'
 import type { StudyMode } from '@/lib/study/modes'
 import { Md } from './Md'
 import { MODE_STYLE } from './modeStyle'
+import { ACTION_BUDGET_MS } from '@/lib/study/timing'
 import { StatusLine } from './StatusLine'
 import { useDraft, useStudyAction } from './hooks'
 
@@ -30,13 +31,13 @@ export function ChatPanel({ sessionId, messages, focus, onClearFocus, modeId }: 
   async function send() {
     const r = await chat.run(`/api/study/sessions/${sessionId}/messages`, {
       text, problemId: focus?.id,
-    })
+    }, { budgetMs: ACTION_BUDGET_MS.messages })
     // 실패하면 입력을 지우지 않는다. 서버에 남은 메시지는 새로고침으로 보인다.
     if (r.state === 'ok') clearText()
   }
 
   function askMore(instruction: string) {
-    return more.run(`/api/study/sessions/${sessionId}/more`, { instruction })
+    return more.run(`/api/study/sessions/${sessionId}/more`, { instruction }, { budgetMs: ACTION_BUDGET_MS.more })
   }
 
   const busy = chat.status.busy || more.status.busy

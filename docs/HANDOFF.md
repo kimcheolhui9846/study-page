@@ -1,6 +1,8 @@
 # 핸드오프
 
-**갱신:** 2026-11-16 · **`main` 에 머지됨** (PR #41 「모드별 자유학습」, squash)
+**갱신:** 2026-12-12 · 브랜치 `fix/study-timeout-countdown` (커밋 전) — terra 타임아웃 220초 + 화면 남은 초 표시
+
+이전: 2026-11-16 PR #41 「모드별 자유학습」 머지
 
 **배포됨 → https://study-page-six.vercel.app** (공개 주소. `study-page-kimcheolhui9846s-projects.vercel.app` 은 Vercel 로그인을 요구하는 팀 주소다)
 (`main` 에 머지하면 자동 배포된다. 자유학습이 배포된 상태다)
@@ -21,6 +23,14 @@
   **DB 를 스크립트로 들여다볼 때는 오류 메시지에서 `postgres://…` 를 가린다** — `@neondatabase/serverless`
   는 URL 파싱 실패 시 문자열 전체를 메시지에 넣는다.
 - 팀 주소(`…-projects.vercel.app`)에는 Vercel 배포 보호(SSO)가 켜져 있어 curl 로는 앱까지 닿지 않는다. 공개 주소 `study-page-six.vercel.app` 으로 확인한다.
+
+## 이번 작업 (2026-12-12, `fix/study-timeout-countdown`)
+
+**문제:** 입력이 길면 응답이 끊겼다. 운영 원장 확인 결과 terra 3건이 **60초 타임아웃**(잘림 아님).
+**변경:** terra 220초 · luna 60초 (`lib/study/timing.ts`), 라우트 `maxDuration` 260/300초 (300 = Vercel 상한),
+화면 상태 줄에 「최대 N초 남음」 카운트다운 (`components/study/StatusLine.tsx`). 근거는 `docs/DECISIONS.md`.
+**검증:** `npm test` 784개 통과(46파일) · lint 0 · tsc 0 · check:secrets 통과.
+**미검증:** 브라우저에서 카운트다운을 눈으로 본 적 없음 · 배포 후 긴 입력 실호출 미확인.
 
 ## 지금 상태
 
@@ -90,7 +100,7 @@ components/study/    ModePicker · StudyRoom · ProblemCard · ChatPanel · Md �
 
 모델: 자유학습 대화 `gpt-6-luna`($0.10/$0.50), 자료·피드백 `gpt-6.1-terra`($1/$5),
 커리큘럼 경로 `gpt-4o-mini` 그대로. 단가는 2026-11-16 공식 가격표 조회값.
-출력 상한 terra 12,000 · luna 4,000 (추론 토큰 포함), effort low, 타임아웃 60초, 재시도 0.
+출력 상한 terra 12,000 · luna 4,000 (추론 토큰 포함), effort low, 타임아웃 terra 220초 · luna 60초, 재시도 0.
 
 실측 1회: terra $0.004~0.010 (12~22초), luna ≈ $0.0003 (3~4초).
 

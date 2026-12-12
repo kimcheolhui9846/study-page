@@ -6,6 +6,7 @@ import type { PublicSubmission } from '@/lib/study/store'
 import type { FeedbackMode, StudyMode } from '@/lib/study/modes'
 import { MODE_STYLE } from './modeStyle'
 import { Md } from './Md'
+import { ACTION_BUDGET_MS } from '@/lib/study/timing'
 import { StatusLine } from './StatusLine'
 import { useDraft, useStudyAction } from './hooks'
 
@@ -78,7 +79,7 @@ export function ProblemCard(p: ProblemCardProps) {
   async function send() {
     const r = await submit.run(`/api/study/sessions/${p.sessionId}/submit`, {
       problemId: pr.id, answer, language: p.isCoding ? language : null, feedbackMode: mode,
-    })
+    }, { budgetMs: ACTION_BUDGET_MS.submit })
     if (r.state === 'ok') clearAnswer()
   }
 

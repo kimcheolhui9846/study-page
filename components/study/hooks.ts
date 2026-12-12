@@ -30,6 +30,8 @@ export interface ActionStatus {
   busy: boolean
   state: ApiState | null
   message: string
+  /** 기다림의 상한. 화면이 남은 초를 센다 (lib/study/timing.ts). 없으면 세지 않는다 */
+  wait?: { startedAt: number; budgetMs: number }
 }
 
 /**
@@ -45,14 +47,16 @@ export function useStudyAction() {
   const [status, setStatus] = useState<ActionStatus>({ busy: false, state: null, message: '' })
 
   const run = useCallback(async (
-    path: string, body: object, opts: { paid?: boolean } = { paid: true },
+    path: string, body: object, opts: { paid?: boolean; budgetMs?: number } = { paid: true },
   ): Promise<PostResult> => {
     let id: string | undefined
     if (opts.paid !== false) {
       pendingId.current ??= newRequestId()
       id = pendingId.current
     }
-    setStatus({ busy: true, state: null, message: '' })
+    // 시계는 이벤트 처리 중에 읽는다 — 렌더 중에 읽으면 순수하지 않다.
+    const wait = opts.budgetMs ? { startedAt: performance.now(), budgetMs: opts.budgetMs } : undefined
+    setStatus({ busy: true, state: null, message: '', wait })
 
     const r = await postStudy(path, body, id)
     if (r.state !== 'network') pendingId.current = null

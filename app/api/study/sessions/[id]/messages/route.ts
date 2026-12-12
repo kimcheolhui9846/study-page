@@ -6,9 +6,9 @@ import { isRequestId } from '@/lib/study/requests'
 
 /**
  * 학습 중 메시지. ← 돈 (luna 1회, 자료 요청이면 terra 1회 더)
- * 두 호출이 이어질 수 있어 시간 상한을 넉넉히 둔다 (호출당 타임아웃 60초).
+ * 두 호출이 이어질 수 있어 시간 상한을 넉넉히 둔다 (luna 60초 + terra 220초, lib/study/timing.ts).
  */
-export const maxDuration = 150
+export const maxDuration = 300
 
 export const POST = withSession<{ id: string }>(async (req, _session, ctx) => {
   const sessionId = parseId((await ctx.params).id)

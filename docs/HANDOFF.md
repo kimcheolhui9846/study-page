@@ -1,6 +1,6 @@
 # 핸드오프
 
-**갱신:** 2026-12-12 · 브랜치 `fix/study-timeout-countdown` (커밋 전) — terra 타임아웃 220초 + 화면 남은 초 표시
+**갱신:** 2026-12-12 · 브랜치 `fix/study-timeout-countdown` (PR #43) — 시간 상한 확대 + 화면 남은 초 표시 + 대화 모델 luna → terra + 월 캡 $40
 
 이전: 2026-11-16 PR #41 「모드별 자유학습」 머지
 
@@ -27,10 +27,12 @@
 ## 이번 작업 (2026-12-12, `fix/study-timeout-countdown`)
 
 **문제:** 입력이 길면 응답이 끊겼다. 운영 원장 확인 결과 terra 3건이 **60초 타임아웃**(잘림 아님).
-**변경:** terra 220초 · luna 60초 (`lib/study/timing.ts`), 라우트 `maxDuration` 260/300초 (300 = Vercel 상한),
+**변경:** 역할별 시간 상한 — 자료 200초 · 대화 80초 (`lib/study/timing.ts`), 라우트 `maxDuration` 260/300초 (300 = Vercel 상한),
+**운영 월 비용 캡 $20 → $40** (`lib/budget/caps.ts`),
+**대화 모델을 `gpt-6-luna` → `gpt-6.1-terra`** (`gpt-6.2-terra` 는 공식 가격표에 없다 — 2026-12-12 확인),
 화면 상태 줄에 「최대 N초 남음」 카운트다운 (`components/study/StatusLine.tsx`). 근거는 `docs/DECISIONS.md`.
 **검증:** `npm test` 784개 통과(46파일) · lint 0 · tsc 0 · check:secrets 통과.
-**미검증:** 브라우저에서 카운트다운을 눈으로 본 적 없음 · 배포 후 긴 입력 실호출 미확인.
+**미검증:** 브라우저에서 카운트다운을 눈으로 본 적 없음 · 배포 후 긴 입력 실호출 미확인 · terra 대화의 실제 속도·비용 미실측.
 
 ## 지금 상태
 
@@ -59,7 +61,7 @@
 ƒ /study/[id]                         학습 공간 (자료 | 대화)     ← 0원 (읽기만)
 ƒ /dashboard                          기존 대시보드 (옮김)
 ƒ /api/study/sessions                 POST 시작                  ← 돈 terra 1
-ƒ /api/study/sessions/[id]/messages   POST 대화                  ← 돈 luna 1 (+terra 1)
+ƒ /api/study/sessions/[id]/messages   POST 대화                  ← 돈 terra 1 (+terra 1)
 ƒ /api/study/sessions/[id]/more       POST 추가 문제·더 쉽게      ← 돈 terra 1
 ƒ /api/study/sessions/[id]/submit     POST 답안·코드 피드백        ← 돈 terra 1
 ƒ /api/study/problems/[id]/hint       POST 저장된 힌트 한 단계     ← 0원
@@ -75,7 +77,7 @@ lib/study/schemas.ts 생성(…Gen, 필수) / 저장(Stored…, 선택) / 공개
 lib/study/store.ts   DB 함수. ★ 세션 경계를 여기서 강제
 lib/study/requests.ts ai_requests 멱등성 (claim / finish / fail)
 lib/study/call.ts    ★ 유일한 유료 호출 지점. reserve → generate → 실패 정산 3갈래
-lib/study/context.ts 모델별 문맥. ★ luna 에는 미공개 해설을 넘기지 않는다
+lib/study/context.ts 모델별 문맥. ★ 대화 호출에는 미공개 해설을 넘기지 않는다
 lib/study/prompts.ts 학습자 입력은 <<<…>>> 데이터 블록, 표식 무력화
 lib/study/engine.ts  행동 6개 (start·message·more·submit·hint·reveal)
 lib/study/http.ts    엔진 결과 → HTTP
@@ -95,14 +97,14 @@ components/study/    ModePicker · StudyRoom · ProblemCard · ChatPanel · Md �
 
 | | 전 | 후 |
 |---|---|---|
-| 운영 하루 / 월 | 20회 / $3 | **100회 / $20** |
+| 운영 하루 / 월 | 20회 / $3 | **100회 / $40** (2026-12-12 $20 → $40) |
 | 로컬·프리뷰 하루 / 월 | 3회 / $0.50 | **10회** / $0.50 |
 
-모델: 자유학습 대화 `gpt-6-luna`($0.10/$0.50), 자료·피드백 `gpt-6.1-terra`($1/$5),
+모델: 자유학습 대화·자료·피드백 모두 `gpt-6.1-terra`($1/$5) — 대화는 2026-12-12 까지 `gpt-6-luna` 였다,
 커리큘럼 경로 `gpt-4o-mini` 그대로. 단가는 2026-11-16 공식 가격표 조회값.
-출력 상한 terra 12,000 · luna 4,000 (추론 토큰 포함), effort low, 타임아웃 terra 220초 · luna 60초, 재시도 0.
+출력 상한 자료 12,000 · 대화 4,000 (추론 토큰 포함), effort low, 타임아웃 자료 200초 · 대화 80초, 재시도 0.
 
-실측 1회: terra $0.004~0.010 (12~22초), luna ≈ $0.0003 (3~4초).
+실측 1회: terra 자료 $0.004~0.010 (12~22초). 옛 luna 대화 ≈ $0.0003 (3~4초) — terra 대화는 미실측.
 
 실패 정산: HTTP 오류 → 롤백·0원 / 타임아웃 → 예약 유지·**상한 비용** / 잘림·형식 오류 →
 예약 유지·실사용량. `tests/study/call.test.ts`.
@@ -112,7 +114,7 @@ components/study/    ModePicker · StudyRoom · ProblemCard · ChatPanel · Md �
 1. Neon 테스트 브랜치에 마이그레이션 → `npm run dev` 로 화면 확인 ✔
 2. 실호출 평가 (로컬 PGlite, 13회) ✔ — 남은 평가 입력은 `docs/evals/free-study.md` 「아직 안 본 것」
 3. 운영 DB 에 `drizzle/0001` 적용 ✔ → PR #41 머지
-4. OpenAI 월 하드 리밋(④겹) $60 으로 올림 ✔ — 코드 캡($20/월)이 먼저 막는다
+4. OpenAI 월 하드 리밋(④겹) $60 으로 올림 ✔ — 코드 캡($40/월)이 먼저 막는다
 
 ## 남은 일
 

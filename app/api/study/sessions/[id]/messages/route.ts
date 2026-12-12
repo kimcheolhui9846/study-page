@@ -5,8 +5,8 @@ import { invalid, parseId, readBody, text, toResponse } from '@/lib/study/http'
 import { isRequestId } from '@/lib/study/requests'
 
 /**
- * 학습 중 메시지. ← 돈 (luna 1회, 자료 요청이면 terra 1회 더)
- * 두 호출이 이어질 수 있어 시간 상한을 넉넉히 둔다 (luna 60초 + terra 220초, lib/study/timing.ts).
+ * 학습 중 메시지. ← 돈 (대화 1회, 자료 요청이면 자료 1회 더 — 둘 다 terra)
+ * 두 호출이 이어질 수 있어 시간 상한을 넉넉히 둔다 (대화 80초 + 자료 200초, lib/study/timing.ts).
  */
 export const maxDuration = 300
 

@@ -212,7 +212,7 @@ describe('캡은 행이 아니라 환경에서 온다', () => {
     })
     expect(await reserve(db, clock)).toBeNull()   // 로컬 캡 $0.50 초과
 
-    vi.stubEnv('APP_ENV', 'production')           // $20.00
+    vi.stubEnv('APP_ENV', 'production')           // $40.00
     expect(await reserve(db, clock)).not.toBeNull()
   })
 })

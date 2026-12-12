@@ -2,10 +2,9 @@ import type { Db } from '../db/types'
 import type { Clock } from '../time'
 import { recordUsage, reserve, rollback } from '../budget/reserve'
 import { LlmHttpError, LlmTruncatedError } from '../llm/client'
-import { CHAT_MODEL, maxCostMicros } from '../llm/pricing'
+import { maxCostMicros } from '../llm/pricing'
 import type { LlmClient, ReasoningEffort } from '../llm/types'
 import type { StudyMode } from './modes'
-import { CHAT_TIMEOUT_MS, WORK_TIMEOUT_MS } from './timing'
 
 export interface StudyDeps {
   db: Db
@@ -19,10 +18,6 @@ export type CallOutcome<T> = { ok: true; data: T } | { ok: false; code: CallFail
 
 export type StudyRoute = 'study-start' | 'study-chat' | 'study-material' | 'study-feedback'
 
-/** 대화 모델은 짧게, 자료·피드백 모델은 길게 기다린다 (lib/study/timing.ts) */
-export function callTimeoutMs(model: string): number {
-  return model === CHAT_MODEL ? CHAT_TIMEOUT_MS : WORK_TIMEOUT_MS
-}
 
 /**
  * 자유학습의 유료 호출 1회. 모든 유료 행동이 여기를 지난다.
@@ -47,6 +42,8 @@ export async function paidCall<T>(deps: StudyDeps, i: {
   model: string
   reasoningEffort: ReasoningEffort
   maxTokens: number
+  /** 역할별 시간 상한 (lib/study/timing.ts). 모델이 같아도 역할마다 다르다 */
+  timeoutMs: number
   system: string
   user: string
   schemaName: string
@@ -69,7 +66,7 @@ export async function paidCall<T>(deps: StudyDeps, i: {
     result = await deps.llm.generate<unknown>({
       route: i.route, model: i.model, reasoningEffort: i.reasoningEffort,
       system: i.system, user: i.user, schemaName: i.schemaName, jsonSchema: i.jsonSchema,
-      maxTokens: i.maxTokens, timeoutMs: callTimeoutMs(i.model),
+      maxTokens: i.maxTokens, timeoutMs: i.timeoutMs,
     })
   } catch (e) {
     if (e instanceof LlmHttpError) {

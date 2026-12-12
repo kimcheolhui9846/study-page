@@ -1,8 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { CHAT_MODEL, WORK_MODEL } from '../../lib/llm/pricing'
-import { callTimeoutMs } from '../../lib/study/call'
 import {
   ACTION_BUDGET_MS, CHAT_TIMEOUT_MS, WORK_TIMEOUT_MS, type StudyAction,
 } from '../../lib/study/timing'
@@ -28,10 +26,9 @@ const MARGIN_S = 20
 const PLATFORM_MAX_S = 300
 
 describe('호출 타임아웃', () => {
-  it('대화는 짧게, 자료·피드백은 길게', () => {
-    expect(callTimeoutMs(CHAT_MODEL)).toBe(CHAT_TIMEOUT_MS)
-    expect(callTimeoutMs(WORK_MODEL)).toBe(WORK_TIMEOUT_MS)
-    expect(WORK_TIMEOUT_MS).toBeGreaterThan(60_000) // 2026-12-12 60초에서 잘렸다
+  it('어느 역할도 60초에 묶이지 않는다 — 2026-12-12 60초에서 잘렸다', () => {
+    expect(WORK_TIMEOUT_MS).toBeGreaterThan(60_000)
+    expect(CHAT_TIMEOUT_MS).toBeGreaterThan(60_000)
   })
 })
 

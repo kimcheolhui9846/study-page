@@ -35,9 +35,9 @@ describe('costMicros', () => {
 })
 
 describe('costMicros — 모델별 단가 (2026-11-16 공식 가격표)', () => {
-  it('gpt-6-luna 는 $0.10 / $0.50 이다', () => {
-    expect(costMicros(1_000_000, 0, CHAT_MODEL)).toBe(100_000)
-    expect(costMicros(0, 1_000_000, CHAT_MODEL)).toBe(500_000)
+  it('대화도 terra 다 (2026-12-12, luna 에서 교체)', () => {
+    expect(CHAT_MODEL).toBe('gpt-6.1-terra')
+    expect(costMicros(1_000_000, 0, CHAT_MODEL)).toBe(1_000_000)
   })
 
   it('gpt-6.1-terra 는 $1 / $5 이다', () => {

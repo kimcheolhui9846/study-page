@@ -102,7 +102,7 @@ UNIQUE 제약, `plan_items`의 CHECK 제약 — 이 넷이 비용 방어선이�
 - **비공개(정답·루브릭·해설·힌트)는 `study_problems.private` 에만.** 밖으로는
   `publicProblem()` · `publicFeedback()` 투영만 나간다. 필드를 더하면
   `tests/study/schemas.test.ts` 의 화이트리스트가 먼저 깨진다 — 그게 의도다.
-- **대화 모델(luna)에는 미공개 해설을 넘기지 않는다** (`lib/study/context.ts`).
+- **대화 모델에는 미공개 해설을 넘기지 않는다** (`lib/study/context.ts`).
 - 세션 경계는 `lib/study/store.ts` 가 강제한다. 문제를 찾는 함수는 sessionId 를 받는다.
 - 하네스는 `lib/study/modes/` 의 데이터다. 모드를 더하면 DB 의 `study_mode` CHECK 도 고친다.
 - 코드 실행기는 없다. 「실행·통과·AC」라는 말을 화면과 프롬프트에 쓰지 않는다.
@@ -146,7 +146,7 @@ npm run check:secrets
 
 Next.js 16 (App Router) · TypeScript · Tailwind 4 · Drizzle ORM ·
 Neon Postgres · Vercel · OpenAI Structured Outputs
-(자유학습 `gpt-6-luna`·`gpt-6.1-terra`, 커리큘럼 `gpt-4o-mini` — 단가는 `lib/llm/pricing.ts`)
+(자유학습 `gpt-6.1-terra` — 대화·자료 둘 다, 커리큘럼 `gpt-4o-mini` — 단가는 `lib/llm/pricing.ts`)
 
 자유학습 설계는 [`docs/specs/2026-11-16-free-study-modes-design.md`](docs/specs/2026-11-16-free-study-modes-design.md),
 커리큘럼 설계는 [`docs/specs/2026-09-01-adaptive-curriculum-design.md`](docs/specs/2026-09-01-adaptive-curriculum-design.md).
